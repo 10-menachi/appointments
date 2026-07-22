@@ -1,0 +1,50 @@
+services:
+    mysql:
+        image: mysql:8.4
+        container_name: appointments-mysql
+        restart: unless-stopped
+
+        ports:
+            - "3307:3306"
+
+        environment:
+            MYSQL_ROOT_PASSWORD: root
+            MYSQL_DATABASE: appointments
+            MYSQL_USER: appointments_user
+            MYSQL_PASSWORD: appointments_password
+
+        volumes:
+            - mysql-data:/var/lib/mysql
+
+        healthcheck:
+            test:
+                [
+                    "CMD",
+                    "mysqladmin",
+                    "ping",
+                    "-h",
+                    "localhost",
+                    "-uroot",
+                    "-proot",
+                ]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+
+    phpmyadmin:
+        image: phpmyadmin:latest
+        container_name: appointments-phpmyadmin
+        restart: unless-stopped
+
+        ports:
+            - "3310:80"
+
+        environment:
+            PMA_HOST: mysql
+            PMA_PORT: 3306
+
+        depends_on:
+            - mysql
+
+volumes:
+    mysql-data:
